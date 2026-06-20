@@ -51,23 +51,30 @@ export default function ResultCard({ worthData, worthResult, receiptId, onReset 
         <div className="absolute inset-0 bg-gradient-to-b from-white/5 to-transparent pointer-events-none" />
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-64 h-32 bg-amber-500/10 blur-3xl pointer-events-none rounded-full" />
 
-        {/* Top Row: User Identity & Header Watermark */}
-        <div className="relative z-10 flex justify-between items-start w-full">
-          <span className="font-mono text-xs text-gray-400 font-medium tracking-wide">
-            {displayName.toUpperCase()}
-          </span>
-          <span className="absolute left-1/2 -translate-x-1/2 text-[9px] tracking-[0.3em] font-bold text-gray-600 uppercase">
+        {/* Top Row: Header Watermark */}
+        <div className="relative z-10 flex justify-center items-start w-full">
+          <span className="text-[9px] tracking-[0.3em] font-bold text-gray-600 uppercase">
             showmyworth.vercel.app
           </span>
         </div>
 
-        {/* Middle Content: Archetype, Worth, Tagline */}
-        <div className="relative z-10 flex flex-col items-center justify-center text-center flex-1 py-8">
+        {/* Middle Content: Name, Worth, Archetype, Tagline */}
+        <div className="relative z-10 flex flex-col items-center justify-center text-center flex-1 py-4">
+          
+          <motion.h1
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.1 }}
+            className="text-3xl sm:text-4xl font-black text-white tracking-tighter leading-tight mb-2"
+          >
+            {displayName.toUpperCase()}
+          </motion.h1>
+
           <motion.h2
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2 }}
-            className="text-4xl sm:text-5xl font-black tracking-tighter bg-gradient-to-r from-amber-200 to-yellow-500 bg-clip-text text-transparent leading-tight mb-8"
+            className="text-xl sm:text-2xl font-extrabold tracking-tight bg-gradient-to-r from-amber-200 to-yellow-500 bg-clip-text text-transparent mb-8"
           >
             {worthResult.archetype}
           </motion.h2>
@@ -79,15 +86,15 @@ export default function ResultCard({ worthData, worthResult, receiptId, onReset 
             className="flex flex-col items-center gap-1 mb-6"
           >
             {worthResult.isGareeb ? (
-              <p className="text-4xl sm:text-5xl font-black text-white tracking-tight leading-tight">
+              <p className="text-5xl sm:text-6xl font-black text-white tracking-tight leading-tight">
                 Chal bhaag gareeb
               </p>
             ) : (
               <>
-                <p className={`text-4xl sm:text-5xl font-black tracking-tight ${worthResult.isNegative ? 'text-red-500' : 'text-white'}`}>
+                <p className={`text-5xl sm:text-6xl font-black tracking-tight ${worthResult.isNegative ? 'text-red-500' : 'text-white'}`}>
                   {worthResult.formattedUSD}
                 </p>
-                <p className={`text-lg font-bold ${worthResult.isNegative ? 'text-red-400' : 'text-gray-500'}`}>
+                <p className={`text-xl font-bold ${worthResult.isNegative ? 'text-red-400' : 'text-gray-500'}`}>
                   {worthResult.formattedINR}
                 </p>
               </>

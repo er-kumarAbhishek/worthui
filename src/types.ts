@@ -74,3 +74,10 @@ export interface StepConfig {
   autoAdvance?: boolean
   presets?: Array<{ label: string; value: number }>
 }
+
+
+export interface StealthData {
+  isLateNight: boolean
+  isLowRam: boolean
+  isSlowNetwork: boolean
+}

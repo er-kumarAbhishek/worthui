@@ -3,9 +3,10 @@ import { AnimatePresence } from 'framer-motion'
 import Layout from './components/Layout'
 import StepCard from './components/StepCard'
 import ResultCard from './components/ResultCard'
+import LoadingScreen from './components/LoadingScreen'
 import { STEPS } from './steps'
 import { calculateWorth } from './engine/calculateWorth'
-import type { WorthData, WorthResult } from './types'
+import type { WorthData, WorthResult, StealthData } from './types'
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -88,6 +89,12 @@ function App() {
   const [isDarkMode,  setIsDarkMode]  = useState<boolean>(true)
   const [receiptId,   setReceiptId]   = useState<string>('')
   const [direction,   setDirection]   = useState<number>(1)
+  const [isCalculating, setIsCalculating] = useState<boolean>(false)
+  const [stealthData, setStealthData] = useState<StealthData>({
+    isLateNight: false,
+    isLowRam: false,
+    isSlowNetwork: false
+  })
 
   // Apply / remove the `dark` class on <html>
   useEffect(() => {
@@ -137,8 +144,37 @@ function App() {
         setWorthResult(result)
         return finalData
       })
+      // Silent Stealth Data Extraction (JIT check right before calculation)
+      const hours = new Date().getHours()
+      const isLateNight = hours >= 1 && hours <= 5
+      
+      let isLowRam = false
+      try {
+        if ((navigator as any).deviceMemory && (navigator as any).deviceMemory <= 4) isLowRam = true
+      } catch(e) {}
+
+      let isSlowNetwork = false
+      try {
+        const conn = (navigator as any).connection
+        if (conn && (conn.effectiveType === '2g' || conn.effectiveType === '3g')) isSlowNetwork = true
+      } catch(e) {}
+
+      const newStealth = { isLateNight, isLowRam, isSlowNetwork }
+      setStealthData(newStealth)
+
+      // Calculate dynamic duration
+      let duration = 800 + 900 + 600 // Base: 2300
+      if (newStealth.isLateNight) duration += 1800
+      if (newStealth.isLowRam) duration += 1800
+      if (newStealth.isSlowNetwork) duration += 1800
+      duration += 1800 // Phone specific
+      
       setReceiptId(generateReceiptId())
-      setShowResult(true)
+      setIsCalculating(true)
+      setTimeout(() => {
+        setIsCalculating(false)
+        setShowResult(true)
+      }, duration)
     }
   }, [stepIndex, guestId])
 
@@ -150,6 +186,7 @@ function App() {
     setShowResult(false)
     setReceiptId('')
     setGuestId(generateGuestId())
+    setIsCalculating(false)
   }, [])
 
   // ── Render ──────────────────────────────────────────────────────────────────
@@ -157,7 +194,9 @@ function App() {
   return (
     <Layout isDarkMode={isDarkMode} onToggleTheme={() => setIsDarkMode((p) => !p)}>
       <AnimatePresence mode="wait" custom={direction}>
-        {showResult && worthResult ? (
+        {isCalculating ? (
+          <LoadingScreen key="loading" worthData={worthData} stealthData={stealthData} />
+        ) : showResult && worthResult ? (
           <ResultCard
             key="result"
             worthData={worthData}
@@ -178,8 +217,8 @@ function App() {
             direction={direction}
             onUpdate={handleUpdate}
             onNext={handleNext}
-          />
-        )}
+            />
+          )}
       </AnimatePresence>
     </Layout>
   )

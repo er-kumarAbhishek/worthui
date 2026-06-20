@@ -233,7 +233,7 @@ export function calculateWorth(data: WorthData): WorthResult {
   // ── Step 5: Formatting and Flags ───────────────────────────────────────────
   
   const isNegative = finalWorth < 0
-  const isGareeb = finalWorth >= 0 && finalWorth < 600000
+  const isGareeb = finalWorth < 600000
 
   const worthINR = Math.round(finalWorth)
   const worthUSD = Math.round(finalWorth / USD_TO_INR)
@@ -247,19 +247,19 @@ export function calculateWorth(data: WorthData): WorthResult {
   
   if (isNegative) {
     // Tier 5 (Negative)
-    archetypeOptions = ["OWNED BY THE BANK", "LITERALLY BANKRUPT", "A WALKING LIABILITY", "-999 AURA POINT FINANCES", "THE MATRIX GOT YOU"]
+    archetypeOptions = ["LITERALLY BANKRUPT", "A WALKING LIABILITY", "OWNED BY THE BANK", "CERTIFIED BROKE", "FINANCIAL BLACK HOLE"]
   } else if (worthINR >= 50_000_000) {
     // Tier 1 (> 5 Cr)
-    archetypeOptions = ["THE FINAL BOSS", "GENERATIONAL WEALTH", "UNBEARABLY RICH", "TRUST FUND BABY ENERGy", "CEO OF CAPITALISM"]
+    archetypeOptions = ["GENERATIONAL WEALTH", "CEO OF CAPITALISM", "LITERALLY BATMAN", "UNBEARABLY RICH", "TAX EVASION TIER"]
   } else if (worthINR >= 10_000_000) {
     // Tier 2 (1 Cr to 5 Cr)
-    archetypeOptions = ["TECH BRO SUPREME", "UPPER MIDDLE CLASS ELITIST", "LINKEDIN LUNATIC", "ASPIRING SUGAR DADDY/MOMMY", "DELUSIONAL FOUNDER"]
+    archetypeOptions = ["TECH BRO SUPREME", "UPPER MIDDLE CLASS ELITIST", "LINKEDIN LUNATIC", "DELUSIONAL FOUNDER", "TRUST FUND BABY ENERGY"]
   } else if (worthINR >= 2_000_000) {
     // Tier 3 (20L to 1 Cr)
-    archetypeOptions = ["SURVIVING CAPITALISM", "AVERAGE EMI ENTHUSIAST", "CORPORATE SLAVE", "WEEKEND MILLIONAIRE", "PAYCHECK TO PAYCHECK PRESTIGE"]
+    archetypeOptions = ["CORPORATE SLAVE", "WEEKEND MILLIONAIRE", "AVERAGE EMI ENTHUSIAST", "SURVIVING CAPITALISM", "PAYCHECK TO PAYCHECK PRESTIGE"]
   } else {
     // Tier 4 (0 to 20L)
-    archetypeOptions = ["FINANCIALLY COOKED", "ONE MINOR INCONVENIENCE AWAY FROM RUIN", "PROFESSIONAL BROKE PERSON", "LIVING ON VIBES & CREDIT", "ECONOMICALLY DEPRESSED"]
+    archetypeOptions = ["FINANCIALLY COOKED", "ONE INCONVENIENCE FROM RUIN", "PROFESSIONAL BROKE PERSON", "LIVING ON VIBES", "PEASANT TIER"]
   }
 
   const archetype = archetypeOptions[Math.floor(Math.random() * archetypeOptions.length)]

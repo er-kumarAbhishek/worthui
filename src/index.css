@@ -14,3 +14,16 @@ body {
   margin: 0;
   font-family: 'Inter', system-ui, -apple-system, sans-serif;
 }
+
+@keyframes glitch {
+  0% { clip-path: inset(80% 0 0 0); text-shadow: -2px 0 red, 2px 0 cyan; transform: translate(2px, -2px); }
+  20% { clip-path: inset(20% 0 20% 0); text-shadow: -2px 0 red, 2px 0 cyan; transform: translate(-2px, 2px); }
+  40% { clip-path: inset(50% 0 30% 0); text-shadow: 2px 0 red, -2px 0 cyan; transform: translate(2px, 2px); }
+  60% { clip-path: inset(10% 0 60% 0); text-shadow: -2px 0 red, 2px 0 cyan; transform: translate(-2px, -2px); }
+  80% { clip-path: inset(40% 0 10% 0); text-shadow: 2px 0 red, -2px 0 cyan; transform: translate(2px, -2px); }
+  100% { clip-path: inset(0 0 0 0); text-shadow: none; transform: translate(0); }
+}
+
+.animate-glitch {
+  animation: glitch 0.3s cubic-bezier(.25, .46, .45, .94) both;
+}
