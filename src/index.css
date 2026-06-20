@@ -1,0 +1,16 @@
+@import "tailwindcss";
+
+/* Enable class-based dark mode — add/remove `.dark` on <html> */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Smooth scrolling & font baseline */
+html {
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  margin: 0;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+}
