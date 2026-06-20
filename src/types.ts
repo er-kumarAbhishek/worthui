@@ -22,6 +22,9 @@ export interface WorthData {
   exes: string
   toxicTrait: string[]
   transport: string
+  wildcard: string[]          // Googly A: 10 Lakhs bonus selections
+  googlyAnswer: string        // Generic answer for all single-select googlies
+  activeGoogly: 'bonus' | 'housing' | 'sip' | 'passport' | 'domestic' | 'hotel' | 'travel' | 'food' | 'mental' | 'screen' | 'uno' | 'degree' | ''
 }
 
 // ─── Calculated Result ────────────────────────────────────────────────────────
@@ -33,6 +36,8 @@ export interface WorthResult {
   formattedUSD: string
   archetype: string
   tagline: string
+  isNegative: boolean
+  isGareeb: boolean
 }
 
 // ─── Step Configuration System ────────────────────────────────────────────────
@@ -45,6 +50,7 @@ export type StepType =
   | 'income'            // number input + INR/USD currency toggle
   | 'academic-marks'    // three optional numeric inputs (10th, 12th, degree)
   | 'age'               // range slider + large display for age
+  | 'wildcard'          // conditional multi-select (debt-aware)
 
 export interface StepOption {
   id: string

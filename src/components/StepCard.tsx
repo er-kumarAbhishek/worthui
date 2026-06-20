@@ -2,6 +2,113 @@ import { useRef, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { ArrowRight, CheckCircle2 } from 'lucide-react'
 import type { StepConfig, StepOption, WorthData, AcademicMarks } from '../types'
+
+
+interface GooglyDef {
+  question: string
+  options: StepOption[]
+}
+
+const GOOGLY_DEFS: Record<string, GooglyDef> = {
+  bonus: {
+    question: 'A rich uncle dies and leaves you ₹10 Lakhs. Next move?',
+    options: [
+      { id: 'index',  label: 'Index/Mutual Funds (Boring but rich)', emoji: '📈' },
+      { id: 'fd',     label: 'Fixed Deposit (Safe & sleeping)',      emoji: '🏦' },
+      { id: 'gold',   label: 'Gold/Jewellery (Classic flex)',        emoji: '✨' },
+      { id: 'crypto', label: 'Crypto Options (Living on edge)',      emoji: '🎢' },
+      { id: 'debt',   label: 'Pay off Debt (Smartest move)',         emoji: '💸', description: 'Selecting this disables other options' },
+    ],
+  },
+  housing: {
+    question: "What's the current real estate trauma?",
+    options: [
+      { id: '3bhk',    label: '3 BHK/Penthouse (Royalty)',         emoji: '🏰' },
+      { id: '1-2bhk',  label: '1-2 BHK (Standard)',                emoji: '🏠' },
+      { id: 'parents', label: 'Living with Parents (Free food)',   emoji: '👨‍👩‍👧' },
+      { id: 'pg',      label: 'Sharing PG (Character building)',   emoji: '🛏️' },
+    ],
+  },
+  sip: {
+    question: 'Do you actually know what a SIP is, or do you just nod?',
+    options: [
+      { id: 'yes', label: 'Yes (Fin-fluencer victim)',    emoji: '📊' },
+      { id: 'no',  label: 'No (What is a mutual fund?)', emoji: '🤷' },
+    ],
+  },
+  passport: {
+    question: 'How many stamps on the passport?',
+    options: [
+      { id: '0',   label: '0 (Domestic champion)', emoji: '🇮🇳' },
+      { id: '1-3', label: '1-3 (Bali/Dubai basic)', emoji: '🌴' },
+      { id: '3+',  label: '3+ (Mr. Worldwide)',    emoji: '🌍' },
+    ],
+  },
+  domestic: {
+    question: 'How many states have you visited?',
+    options: [
+      { id: '0',   label: '0 (Homebody)', emoji: '🏠' },
+      { id: '1-3', label: '1-3 (Casual traveler)', emoji: '🎒' },
+      { id: '3+',  label: '3+ (Wanderlust)',    emoji: '🗺️' },
+    ],
+  },
+  hotel: {
+    question: 'Do you steal hotel toiletries?',
+    options: [
+      { id: 'yes', label: 'Yes (It is free estate)', emoji: '🧴' },
+      { id: 'no',  label: 'No (I have standards)', emoji: '🧼' },
+    ],
+  },
+  travel: {
+    question: 'How do you escape your city?',
+    options: [
+      { id: 'flight', label: 'Flight (Lounge lurker)',           emoji: '✈️' },
+      { id: 'train',  label: 'Train (IRCTC warrior)',            emoji: '🚂' },
+      { id: 'car',    label: 'Car (Road trip aesthetic)',        emoji: '🚗' },
+      { id: 'bus',    label: 'Bus (Sleeper coach survivor)',     emoji: '🚌' },
+    ],
+  },
+  food: {
+    question: "What's the Zomato/Swiggy relationship looking like?",
+    options: [
+      { id: 'everyday', label: 'Every day (Wallet crying)',       emoji: '🍔' },
+      { id: 'weekends', label: 'Weekends only (Balanced)',        emoji: '🍱' },
+      { id: 'home',     label: 'Home food only (Peak savings)',   emoji: '🍲' },
+    ],
+  },
+  mental: {
+    question: 'Current mental health strategy?',
+    options: [
+      { id: 'therapy', label: 'Paid Therapy (Rich & healing)',    emoji: '🛋️' },
+      { id: 'friends', label: 'Trauma dumping on friends',        emoji: '🗣️' },
+      { id: 'repress', label: "'It is what it is' (Repression)",  emoji: '😶' },
+    ],
+  },
+  screen: {
+    question: 'Average daily screen time?',
+    options: [
+      { id: '12+', label: '12+ hrs (iPad kid)',                  emoji: '📱' },
+      { id: '6-10', label: '6-10 hrs (Average addict)',          emoji: '👀' },
+      { id: '<4',   label: '<4 hrs (Liar or enlightened)',       emoji: '🧘' },
+    ],
+  },
+  uno: {
+    question: 'Can you survive a game of UNO without crying?',
+    options: [
+      { id: 'yes', label: 'Yes (Friendship destroyer)', emoji: '🂡' },
+      { id: 'no',  label: 'No (Living under a rock)',   emoji: '😭' },
+    ],
+  },
+  degree: {
+    question: 'What kind of graduate are you?',
+    options: [
+      { id: 'doctor', label: 'Doctor (God complex & rich)', emoji: '👨‍⚕️' },
+      { id: 'engineer', label: 'Engineer (Traumatized & coding)', emoji: '💻' },
+      { id: 'normal', label: 'Normal (Chose peace)', emoji: '☮️' },
+    ],
+  },
+};
+
 import ProgressBar from './ProgressBar'
 
 // ─── Slide variants ───────────────────────────────────────────────────────────
@@ -42,142 +149,157 @@ function TextInput({ value, placeholder, onChange, onEnter }: TextInputProps) {
   )
 }
 
-// ── Age Slider ────────────────────────────────────────────────────────────────
+// ─── ScrollWheel ─────────────────────────────────────────────────────────────
 
-interface AgeInputProps {
-  value: number  // 0 = untouched
-  onChange: (v: number) => void
-  onEnter: () => void
+interface ScrollWheelProps {
+  options: { label: string; value: number | string }[]
+  value: number | string
+  onChange: (val: number | string) => void
+  width?: string
 }
 
-const AGE_PRESETS = [18, 21, 23, 25, 28, 30, 35, 42, 50]
+function ScrollWheel({ options, value, onChange, width = 'w-[200px] mx-auto' }: ScrollWheelProps) {
+  const containerRef = useRef<HTMLDivElement>(null)
+  const ITEM_HEIGHT = 48 // h-12
 
-function AgeInput({ value, onChange, onEnter }: AgeInputProps) {
-  const display = value === 0 ? 25 : value
-  const untouched = value === 0
+  useEffect(() => {
+    if (!containerRef.current) return
+    const idx = options.findIndex((o) => o.value === value)
+    if (idx !== -1) {
+      containerRef.current.scrollTop = idx * ITEM_HEIGHT
+    }
+  }, [value, options])
+
+  const handleScroll = () => {
+    if (!containerRef.current) return
+    const scrollTop = containerRef.current.scrollTop
+    const index = Math.round(scrollTop / ITEM_HEIGHT)
+    if (index >= 0 && index < options.length) {
+      const selected = options[index].value
+      if (selected !== value) {
+        onChange(selected)
+      }
+    }
+  }
 
   return (
-    <div className="space-y-5">
-      {/* Large age display */}
-      <div className="text-center select-none">
-        <span className={`text-8xl font-black tracking-tighter transition-colors duration-200 ${untouched ? 'text-slate-200 dark:text-slate-700' : 'text-slate-900 dark:text-white'}`}>
-          {display}
-        </span>
-        <span className="text-2xl font-semibold text-slate-400 dark:text-slate-500 ml-2">yrs</span>
-        {untouched && (
-          <p className="text-xs text-slate-400 dark:text-slate-500 mt-2">
-            Default · drag slider to set your age
-          </p>
-        )}
+    <div 
+      className={`relative ${width} h-[200px] overflow-hidden rounded-3xl bg-white/20 dark:bg-white/5 border border-slate-200/50 dark:border-white/10 shadow-inner`}
+      style={{
+        maskImage: 'linear-gradient(to bottom, transparent 0%, black 30%, black 70%, transparent 100%)',
+        WebkitMaskImage: 'linear-gradient(to bottom, transparent 0%, black 30%, black 70%, transparent 100%)'
+      }}
+    >
+      {/* Center Selection Highlights (iOS style lines) */}
+      <div className="absolute top-1/2 -translate-y-1/2 left-4 right-4 h-12 pointer-events-none">
+        <div className="absolute top-0 left-0 right-0 h-[1px] bg-slate-300 dark:bg-white/20"></div>
+        <div className="absolute bottom-0 left-0 right-0 h-[1px] bg-slate-300 dark:bg-white/20"></div>
       </div>
+      
+      <div 
+        ref={containerRef}
+        onScroll={handleScroll}
+        className="h-full overflow-y-scroll snap-y snap-mandatory select-none"
+        style={{ 
+          scrollBehavior: 'smooth',
+          scrollbarWidth: 'none',     // Firefox
+          msOverflowStyle: 'none'     // IE 10+
+        }}
+      >
+        {/* Hide webkit scrollbar inline using a style block */}
+        <style dangerouslySetInnerHTML={{__html: `::-webkit-scrollbar { display: none; }`}} />
 
-      {/* Slider */}
-      <div className="px-1">
-        <input
-          id="age-slider"
-          type="range"
-          min={13}
-          max={70}
-          step={1}
-          value={display}
-          onChange={(e) => onChange(parseInt(e.target.value, 10))}
-          onKeyDown={(e) => e.key === 'Enter' && onEnter()}
-          className="w-full h-2 rounded-full appearance-none cursor-pointer bg-slate-100 dark:bg-white/10
-            [&::-webkit-slider-thumb]:appearance-none
-            [&::-webkit-slider-thumb]:w-6 [&::-webkit-slider-thumb]:h-6
-            [&::-webkit-slider-thumb]:rounded-full
-            [&::-webkit-slider-thumb]:bg-gradient-to-br [&::-webkit-slider-thumb]:from-purple-500 [&::-webkit-slider-thumb]:to-violet-600
-            [&::-webkit-slider-thumb]:shadow-lg [&::-webkit-slider-thumb]:shadow-purple-500/40
-            [&::-webkit-slider-thumb]:cursor-grab [&::-webkit-slider-thumb]:active:cursor-grabbing"
-          style={{
-            background: `linear-gradient(to right, rgb(147 51 234) 0%, rgb(109 40 217) ${((display - 13) / (70 - 13)) * 100}%, rgb(226 232 240) ${((display - 13) / (70 - 13)) * 100}%, rgb(226 232 240) 100%)`,
-          }}
-        />
-        <div className="flex justify-between mt-1.5">
-          <span className="text-[10px] text-slate-400 font-medium">13</span>
-          <span className="text-[10px] text-slate-400 font-medium">70</span>
-        </div>
-      </div>
-
-      {/* Quick preset buttons */}
-      <div className="grid grid-cols-3 gap-2">
-        {AGE_PRESETS.map((age) => (
-          <button
-            key={age}
-            onClick={() => onChange(age)}
-            className={`py-2.5 rounded-xl text-sm font-bold border-2 transition-all duration-150 ${
-              display === age && !untouched
-                ? 'border-purple-500 dark:border-purple-400 bg-purple-50 dark:bg-purple-500/10 text-purple-700 dark:text-purple-300'
-                : 'border-slate-100 dark:border-white/10 bg-slate-50 dark:bg-white/5 text-slate-600 dark:text-slate-400 hover:border-purple-300 dark:hover:border-purple-500/40'
-            }`}
-          >
-            {age}
-          </button>
-        ))}
+        {/* Top Padding (centers first item) */}
+        <div style={{ height: 'calc(50% - 24px)' }} className="snap-start" />
+        
+        {options.map((opt, i) => {
+          const isActive = value === opt.value
+          return (
+            <div 
+              key={i} 
+              className={`h-12 flex items-center justify-center snap-center transition-all duration-300 ease-out ${
+                isActive 
+                  ? 'text-3xl sm:text-4xl font-extrabold opacity-100 text-slate-900 dark:text-white scale-110' 
+                  : 'text-2xl opacity-40 text-slate-500 dark:text-slate-400 font-semibold scale-90'
+              }`}
+            >
+              {opt.label}
+            </div>
+          )
+        })}
+        
+        {/* Bottom Padding (centers last item) */}
+        <div style={{ height: 'calc(50% - 24px)' }} className="snap-start" />
       </div>
     </div>
   )
 }
 
-// ── Number Input ──────────────────────────────────────────────────────────────
+// ── Age Input ────────────────────────────────────────────────────────────────
 
-interface NumberInputProps {
+interface AgeInputProps {
   value: number
-  prefix?: string
-  placeholder: string
-  presets?: Array<{ label: string; value: number }>
   onChange: (v: number) => void
-  onEnter: () => void
 }
 
-function NumberInput({ value, prefix, placeholder, presets, onChange, onEnter }: NumberInputProps) {
-  const ref = useRef<HTMLInputElement>(null)
-  useEffect(() => { ref.current?.focus() }, [])
+function AgeInput({ value, onChange }: AgeInputProps) {
+  const display = value === 0 ? 21 : value
+
+  useEffect(() => {
+    if (value === 0) {
+      onChange(21)
+    }
+  }, [value, onChange])
+
+  const options = Array.from({ length: 100 - 15 + 1 }, (_, i) => ({
+    label: String(i + 15),
+    value: i + 15
+  }))
 
   return (
     <div className="space-y-4">
-      <div className="relative flex items-center">
-        {prefix && (
-          <span className="absolute left-5 text-2xl font-bold text-slate-400 dark:text-slate-500 pointer-events-none">
-            {prefix}
-          </span>
-        )}
-        <input
-          ref={ref}
-          id="number-input"
-          type="number"
-          min={0}
-          value={value === 0 ? '' : value}
-          placeholder={placeholder}
-          onChange={(e) => onChange(Math.max(0, parseInt(e.target.value, 10) || 0))}
-          onKeyDown={(e) => e.key === 'Enter' && onEnter()}
-          className="w-full pl-12 pr-5 py-4 rounded-2xl text-2xl font-black bg-slate-50 dark:bg-white/5 border-2 border-slate-100 dark:border-white/10 text-slate-900 dark:text-white placeholder-slate-300 dark:placeholder-slate-600 focus:outline-none focus:border-purple-500 dark:focus:border-purple-400 transition-colors [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
-        />
+      <div className="text-center">
+        <span className="text-sm font-semibold text-slate-500 dark:text-slate-400">Select Age (yrs)</span>
       </div>
+      <ScrollWheel options={options} value={display} onChange={(v) => onChange(Number(v))} />
+    </div>
+  )
+}
 
-      {value > 0 && (
-        <p className="text-center text-sm text-slate-400 dark:text-slate-500 font-medium">
-          {prefix}{value.toLocaleString('en-IN')}
+// ── Debt Input ──────────────────────────────────────────────────────────────
+
+interface DebtInputProps {
+  value: number
+  incomeUnit: 'INR' | 'USD'
+  onChange: (v: number) => void
+}
+
+function DebtInput({ value, incomeUnit, onChange }: DebtInputProps) {
+  const prefix = incomeUnit === 'INR' ? '₹' : '$'
+  const step = incomeUnit === 'INR' ? 1_00_000 : 10_000
+  const max = incomeUnit === 'INR' ? 5_00_00_000 : 5_000_000 // up to 5 Cr or 5 Million
+
+  const options = Array.from({ length: Math.floor(max / step) + 1 }, (_, i) => {
+    const val = i * step
+    let label = ''
+    if (val === 0) label = `${prefix}0`
+    else if (incomeUnit === 'INR') {
+      label = val >= 10000000 ? `${prefix}${val/10000000}Cr` : `${prefix}${val/100000}L`
+    } else {
+      label = val >= 1000000 ? `${prefix}${val/1000000}M` : `${prefix}${val/1000}k`
+    }
+    return { label, value: val }
+  })
+
+  return (
+    <div className="space-y-4">
+      <div className="text-center">
+        <span className="text-sm font-semibold text-slate-500 dark:text-slate-400">Total Debt</span>
+        <p className="text-2xl font-bold mt-1 text-slate-900 dark:text-white">
+          {prefix}{value.toLocaleString(incomeUnit === 'INR' ? 'en-IN' : 'en-US')}
         </p>
-      )}
-
-      {presets && (
-        <div className="grid grid-cols-3 gap-2">
-          {presets.map((preset) => (
-            <button
-              key={preset.label}
-              onClick={() => onChange(preset.value)}
-              className={`py-2.5 px-3 rounded-xl text-sm font-semibold border-2 transition-all duration-150 ${
-                value === preset.value
-                  ? 'border-purple-500 dark:border-purple-400 bg-purple-50 dark:bg-purple-500/10 text-purple-700 dark:text-purple-300'
-                  : 'border-slate-100 dark:border-white/10 bg-slate-50 dark:bg-white/5 text-slate-600 dark:text-slate-400 hover:border-purple-300 dark:hover:border-purple-500/40'
-              }`}
-            >
-              {preset.label}
-            </button>
-          ))}
-        </div>
-      )}
+      </div>
+      <ScrollWheel options={options} value={value} onChange={(v) => onChange(Number(v))} />
     </div>
   )
 }
@@ -189,33 +311,24 @@ interface IncomeInputProps {
   incomeUnit: 'INR' | 'USD'
   onChangeAmount: (v: number) => void
   onChangeUnit: (u: 'INR' | 'USD') => void
-  onEnter: () => void
 }
 
-const INR_PRESETS = [
-  { label: '₹0',    value: 0 },
-  { label: '₹3L',   value: 300_000 },
-  { label: '₹6L',   value: 600_000 },
-  { label: '₹12L',  value: 1_200_000 },
-  { label: '₹25L',  value: 2_500_000 },
-  { label: '₹50L+', value: 5_000_000 },
-]
-const USD_PRESETS = [
-  { label: '$0',     value: 0 },
-  { label: '$10K',   value: 10_000 },
-  { label: '$25K',   value: 25_000 },
-  { label: '$50K',   value: 50_000 },
-  { label: '$100K',  value: 100_000 },
-  { label: '$200K+', value: 200_000 },
-]
+function IncomeInput({ income, incomeUnit, onChangeAmount, onChangeUnit }: IncomeInputProps) {
+  const prefix = incomeUnit === 'INR' ? '₹' : '$'
+  const step = incomeUnit === 'INR' ? 1_00_000 : 10_000
+  const max = incomeUnit === 'INR' ? 5_00_00_000 : 5_000_000
 
-function IncomeInput({ income, incomeUnit, onChangeAmount, onChangeUnit, onEnter }: IncomeInputProps) {
-  const ref = useRef<HTMLInputElement>(null)
-  useEffect(() => { ref.current?.focus() }, [])
-
-  const presets = incomeUnit === 'INR' ? INR_PRESETS : USD_PRESETS
-  const prefix  = incomeUnit === 'INR' ? '₹' : '$'
-  const locale  = incomeUnit === 'INR' ? 'en-IN' : 'en-US'
+  const options = Array.from({ length: Math.floor(max / step) + 1 }, (_, i) => {
+    const val = i * step
+    let label = ''
+    if (val === 0) label = `${prefix}0`
+    else if (incomeUnit === 'INR') {
+      label = val >= 10000000 ? `${prefix}${val/10000000}Cr` : `${prefix}${val/100000}L`
+    } else {
+      label = val >= 1000000 ? `${prefix}${val/1000000}M` : `${prefix}${val/1000}k`
+    }
+    return { label, value: val }
+  })
 
   return (
     <div className="space-y-4">
@@ -236,51 +349,13 @@ function IncomeInput({ income, incomeUnit, onChangeAmount, onChangeUnit, onEnter
         ))}
       </div>
 
-      <div className="relative flex items-center">
-        <span className="absolute left-5 text-2xl font-bold text-slate-400 dark:text-slate-500 pointer-events-none select-none">
-          {prefix}
-        </span>
-        <input
-          ref={ref}
-          id="income-input"
-          type="number"
-          min={0}
-          value={income === 0 ? '' : income}
-          placeholder="0"
-          onChange={(e) => onChangeAmount(Math.max(0, parseInt(e.target.value, 10) || 0))}
-          onKeyDown={(e) => e.key === 'Enter' && onEnter()}
-          className="w-full pl-12 pr-5 py-4 rounded-2xl text-2xl font-black bg-slate-50 dark:bg-white/5 border-2 border-slate-100 dark:border-white/10 text-slate-900 dark:text-white placeholder-slate-300 dark:placeholder-slate-600 focus:outline-none focus:border-purple-500 dark:focus:border-purple-400 transition-colors [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
-        />
+      <div className="text-center mt-2">
+        <p className="text-2xl font-bold text-slate-900 dark:text-white">
+          {prefix}{income.toLocaleString(incomeUnit === 'INR' ? 'en-IN' : 'en-US')}
+        </p>
       </div>
 
-      {income > 0 && (
-        <div className="text-center">
-          <p className="text-sm font-semibold text-slate-500 dark:text-slate-400">
-            {prefix}{income.toLocaleString(locale)}
-          </p>
-          <p className="text-xs text-purple-500 dark:text-purple-400 mt-0.5">
-            {incomeUnit === 'INR'
-              ? `≈ $${Math.round(income / 83.5).toLocaleString('en-US')} USD`
-              : `≈ ₹${Math.round(income * 83.5).toLocaleString('en-IN')} INR`}
-          </p>
-        </div>
-      )}
-
-      <div className="grid grid-cols-3 gap-2">
-        {presets.map((preset) => (
-          <button
-            key={preset.label}
-            onClick={() => onChangeAmount(preset.value)}
-            className={`py-2.5 px-3 rounded-xl text-sm font-semibold border-2 transition-all duration-150 ${
-              income === preset.value
-                ? 'border-purple-500 dark:border-purple-400 bg-purple-50 dark:bg-purple-500/10 text-purple-700 dark:text-purple-300'
-                : 'border-slate-100 dark:border-white/10 bg-slate-50 dark:bg-white/5 text-slate-600 dark:text-slate-400 hover:border-purple-300 dark:hover:border-purple-500/40'
-            }`}
-          >
-            {preset.label}
-          </button>
-        ))}
-      </div>
+      <ScrollWheel options={options} value={income} onChange={(v) => onChangeAmount(Number(v))} />
     </div>
   )
 }
@@ -289,63 +364,64 @@ function IncomeInput({ income, incomeUnit, onChangeAmount, onChangeUnit, onEnter
 
 interface AcademicMarksInputProps {
   value: AcademicMarks
+  education: string
   onChange: (v: AcademicMarks) => void
 }
 
-const MARK_FIELDS: Array<{ key: keyof AcademicMarks; label: string; placeholder: string }> = [
-  { key: 'tenth',   label: '10th Marks',        placeholder: 'Enter % (0–100)' },
-  { key: 'twelfth', label: '12th Marks',         placeholder: 'Enter % (0–100)' },
-  { key: 'highest', label: 'Highest Degree Marks', placeholder: 'Enter % (0–100)' },
-]
+function AcademicMarksInput({ value, education, onChange }: AcademicMarksInputProps) {
+  const isHighSchool = education === 'high-school'
+  
+  const options = Array.from({ length: 100 - 35 + 1 }, (_, i) => ({
+    label: `${i + 35}%`,
+    value: i + 35
+  }))
 
-function AcademicMarksInput({ value, onChange }: AcademicMarksInputProps) {
-  const handleChange = (field: keyof AcademicMarks, raw: string) => {
-    if (raw === '') { onChange({ ...value, [field]: null }); return }
-    const num = parseFloat(raw)
-    onChange({ ...value, [field]: isNaN(num) ? null : Math.min(100, Math.max(0, num)) })
+  const handleChange = (field: keyof AcademicMarks, val: number) => {
+    onChange({ ...value, [field]: val })
   }
 
   return (
     <div className="space-y-4">
-      {/* Subtle optional hint — no threshold values */}
       <p className="text-xs text-slate-400 dark:text-slate-500 bg-slate-50 dark:bg-white/5 rounded-xl px-4 py-2.5 border border-slate-100 dark:border-white/8">
-        💡 All fields are optional. Leave any blank if not applicable.
+        💡 Scroll to select your marks. Default is 75%.
       </p>
 
-      {MARK_FIELDS.map((field) => {
-        const fieldVal = value[field.key]
-        return (
-          <div key={field.key}>
-            <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5 tracking-wide uppercase">
-              {field.label}
-            </label>
-            <div className="relative">
-              <input
-                type="number"
-                min={0}
-                max={100}
-                value={fieldVal ?? ''}
-                placeholder={field.placeholder}
-                onChange={(e) => handleChange(field.key, e.target.value)}
-                className={`w-full px-4 py-3.5 rounded-xl text-lg font-bold border-2 transition-all bg-slate-50 dark:bg-white/5 text-slate-900 dark:text-white placeholder-slate-300 dark:placeholder-slate-600 focus:outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none
-                  ${fieldVal !== null
-                    ? 'border-purple-400 dark:border-purple-500/70 bg-purple-50/40 dark:bg-purple-500/5 focus:border-purple-500'
-                    : 'border-slate-100 dark:border-white/10 focus:border-purple-500 dark:focus:border-purple-400'
-                  }`}
-              />
-              {fieldVal !== null && (
-                <span className="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-bold text-purple-500 dark:text-purple-400">
-                  {fieldVal}%
-                </span>
-              )}
-            </div>
+      <div className="flex gap-2">
+        <div className="flex-1 flex flex-col gap-2">
+          <label className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase text-center">10th</label>
+          <ScrollWheel 
+            options={options} 
+            value={value.tenth ?? 75} 
+            onChange={(v) => handleChange('tenth', Number(v))} 
+            width="w-full"
+          />
+        </div>
+        
+        <div className="flex-1 flex flex-col gap-2">
+          <label className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase text-center">12th</label>
+          <ScrollWheel 
+            options={options} 
+            value={value.twelfth ?? 75} 
+            onChange={(v) => handleChange('twelfth', Number(v))} 
+            width="w-full"
+          />
+        </div>
+
+        {!isHighSchool && (
+          <div className="flex-1 flex flex-col gap-2">
+            <label className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase text-center">Degree</label>
+            <ScrollWheel 
+              options={options} 
+              value={value.highest ?? 75} 
+              onChange={(v) => handleChange('highest', Number(v))} 
+              width="w-full"
+            />
           </div>
-        )
-      })}
+        )}
+      </div>
     </div>
   )
 }
-
 // ── Single Select ─────────────────────────────────────────────────────────────
 
 interface SingleSelectProps {
@@ -470,6 +546,89 @@ function MultiSelect({ options, value, maxSelect, onChange }: MultiSelectProps) 
   )
 }
 
+
+// ── Wildcard Input (For Bonus Googly) ────────────────────────────────────────
+
+interface WildcardInputProps {
+  options: StepOption[]
+  value: string[]
+  maxSelect: number
+  hasDebt: boolean
+  onChange: (v: string[]) => void
+}
+
+function WildcardInput({ options, value, maxSelect, hasDebt, onChange }: WildcardInputProps) {
+  const toggle = (id: string) => {
+    if (id === 'debt') {
+      if (value.includes('debt')) onChange([])
+      else onChange(['debt'])
+      return
+    }
+    
+    if (value.includes('debt')) return // disabled
+    
+    if (value.includes(id)) onChange(value.filter((v) => v !== id))
+    else if (value.length < maxSelect) onChange([...value, id])
+  }
+
+  return (
+    <div className="space-y-2.5">
+      <p className="text-xs text-slate-400 dark:text-slate-500 font-semibold mb-1">
+        Selected: {value.length} / {maxSelect}
+      </p>
+      {options.map((option, idx) => {
+        if (option.id === 'debt' && !hasDebt) return null
+        
+        const isSelected = value.includes(option.id)
+        const isDebtSelected = value.includes('debt')
+        const isDisabled = (!isSelected && value.length >= maxSelect) || (isDebtSelected && option.id !== 'debt')
+
+        return (
+          <motion.button
+            key={option.id}
+            id={`option-${option.id}`}
+            initial={{ opacity: 0, x: -20 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ delay: idx * 0.055, duration: 0.25 }}
+            onClick={() => toggle(option.id)}
+            disabled={isDisabled}
+            className={`w-full text-left px-4 py-3.5 rounded-2xl border-2 transition-all duration-200 flex items-center gap-3.5
+              ${isSelected
+                ? 'border-purple-500 dark:border-purple-400 bg-purple-50 dark:bg-purple-500/10 shadow-md shadow-purple-500/10'
+                : isDisabled
+                ? 'border-slate-100 dark:border-white/5 bg-slate-50/30 dark:bg-white/[0.01] opacity-40 cursor-not-allowed'
+                : 'border-slate-100 dark:border-white/8 bg-slate-50/60 dark:bg-white/[0.03] hover:border-purple-300 dark:hover:border-purple-500/40 hover:bg-purple-50/40 dark:hover:bg-purple-500/5 cursor-pointer'
+              }`}
+            whileHover={!isDisabled ? { scale: 1.01 } : {}}
+            whileTap={!isDisabled ? { scale: 0.985 } : {}}
+          >
+            <div className={`w-5 h-5 rounded-md flex-shrink-0 border-2 flex items-center justify-center transition-all duration-150 ${
+              isSelected ? 'border-purple-500 bg-purple-500 dark:border-purple-400 dark:bg-purple-400' : 'border-slate-300 dark:border-white/20'
+            }`}>
+              {isSelected && (
+                <svg width="10" height="8" viewBox="0 0 10 8" fill="none">
+                  <path d="M1 4L3.5 6.5L9 1" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                </svg>
+              )}
+            </div>
+            <span className="text-xl flex-shrink-0 w-9 h-9 flex items-center justify-center rounded-xl bg-white dark:bg-white/10 shadow-sm">
+              {option.emoji}
+            </span>
+            <div className="flex-1 min-w-0">
+              <div className={`font-semibold text-sm transition-colors ${isSelected ? 'text-purple-700 dark:text-purple-300' : 'text-slate-800 dark:text-slate-100'}`}>
+                {option.label}
+              </div>
+              {option.description && (
+                <div className="text-xs text-slate-400 dark:text-slate-500 mt-0.5">{option.description}</div>
+              )}
+            </div>
+          </motion.button>
+        )
+      })}
+    </div>
+  )
+}
+
 // ─── Main StepCard ────────────────────────────────────────────────────────────
 
 export interface StepCardProps {
@@ -527,7 +686,7 @@ export default function StepCard({
             Worth Calculator · {stepIndex + 1} / {totalSteps}
           </span>
           <h1 className="text-2xl md:text-3xl font-black text-slate-900 dark:text-white leading-tight tracking-tight">
-            {step.question}
+            {step.type === 'wildcard' && worthData.activeGoogly !== '' ? GOOGLY_DEFS[worthData.activeGoogly].question : step.question}
           </h1>
           {step.subtitle && (
             <p className="mt-2 text-slate-500 dark:text-slate-400 text-sm leading-relaxed">
@@ -550,7 +709,6 @@ export default function StepCard({
           <AgeInput
             value={worthData.age}
             onChange={(v) => onUpdate('age', v)}
-            onEnter={onNext}
           />
         )}
 
@@ -563,13 +721,10 @@ export default function StepCard({
         )}
 
         {step.type === 'number' && (
-          <NumberInput
+          <DebtInput
             value={currentValue as number}
-            prefix={step.prefix}
-            placeholder={step.placeholder ?? '0'}
-            presets={step.presets}
+            incomeUnit={worthData.incomeUnit}
             onChange={(v) => onUpdate(step.id, v)}
-            onEnter={onNext}
           />
         )}
 
@@ -588,14 +743,35 @@ export default function StepCard({
             incomeUnit={worthData.incomeUnit}
             onChangeAmount={(v) => onUpdate('income', v)}
             onChangeUnit={(u) => onUpdate('incomeUnit', u)}
-            onEnter={onNext}
           />
         )}
 
         {step.type === 'academic-marks' && (
           <AcademicMarksInput
             value={worthData.academicMarks}
+            education={worthData.education}
             onChange={(v) => onUpdate('academicMarks', v)}
+          />
+        )}
+
+                {step.type === 'wildcard' && worthData.activeGoogly === 'bonus' && (
+          <WildcardInput
+            options={GOOGLY_DEFS['bonus'].options}
+            value={worthData.wildcard}
+            maxSelect={2}
+            hasDebt={worthData.debt > 0}
+            onChange={(v) => onUpdate('wildcard', v)}
+          />
+        )}
+
+        {step.type === 'wildcard' && worthData.activeGoogly !== 'bonus' && worthData.activeGoogly !== '' && (
+          <SingleSelect
+            options={GOOGLY_DEFS[worthData.activeGoogly].options}
+            value={worthData.googlyAnswer}
+            onChange={(v) => {
+              onUpdate('googlyAnswer', v)
+              setTimeout(onNext, 280)
+            }}
           />
         )}
 

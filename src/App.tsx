@@ -10,10 +10,8 @@ import type { WorthData, WorthResult } from './types'
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
 function generateGuestId(): string {
-  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'
-  return 'Guest-' + Array.from({ length: 4 }, () =>
-    chars[Math.floor(Math.random() * chars.length)]
-  ).join('')
+  const num = Math.floor(Math.random() * (99999 - 15000 + 1)) + 15000
+  return `GUEST-#${num}`
 }
 
 function generateReceiptId(): string {
@@ -32,19 +30,58 @@ const DEFAULT_WORTH_DATA: WorthData = {
   income:        0,
   incomeUnit:    'INR',
   education:     '',
-  academicMarks: { tenth: null, twelfth: null, highest: null },
+  academicMarks: { tenth: 75, twelfth: 75, highest: 75 },
   realEstate:    '',
   phone:         '',
   debt:          0,
   exes:          '',
   toxicTrait:    [],
   transport:     '',
+  wildcard:      [],
+  googlyAnswer:  '',
+  activeGoogly:  '',
+}
+
+type GooglyId = WorthData['activeGoogly']
+
+function selectGoogly(education: string): GooglyId {
+  const isGrad = education === 'bachelors' || education === 'masters' || education === 'phd'
+
+  // The 11 generic googlies
+  const generics: GooglyId[] = [
+    'bonus', 'housing', 'sip', 'passport', 'domestic', 
+    'hotel', 'travel', 'food', 'mental', 'screen', 'uno'
+  ]
+
+  type Entry = [GooglyId, number]
+  const entries: Entry[] = []
+
+  if (isGrad) {
+    // Degree flex gets 35% total
+    // The 11 generics split the remaining 65% (5.909% each)
+    const genericWeight = 65 / generics.length
+    generics.forEach(g => entries.push([g, genericWeight]))
+    entries.push(['degree', 35])
+  } else {
+    // High School or below: Generics split 100%, degrees get 0%
+    const genericWeight = 100 / generics.length
+    generics.forEach(g => entries.push([g, genericWeight]))
+  }
+
+  const total = entries.reduce((sum, [, w]) => sum + w, 0)
+  let rand = Math.random() * total
+  for (const [id, weight] of entries) {
+    rand -= weight
+    if (rand <= 0) return id
+  }
+  return 'bonus'
 }
 
 // ─── App ──────────────────────────────────────────────────────────────────────
 
 function App() {
   const [stepIndex,   setStepIndex]   = useState<number>(0)
+  const [guestId,     setGuestId]     = useState<string>(generateGuestId)
   const [worthData,   setWorthData]   = useState<WorthData>(DEFAULT_WORTH_DATA)
   const [worthResult, setWorthResult] = useState<WorthResult | null>(null)
   const [showResult,  setShowResult]  = useState<boolean>(false)
@@ -57,6 +94,18 @@ function App() {
     document.documentElement.classList.toggle('dark', isDarkMode)
   }, [isDarkMode])
 
+  // Auto-detect device
+  useEffect(() => {
+    const ua = navigator.userAgent
+    let detectedPhone = 'desktop'
+    if (/iPhone|iPad|iPod/i.test(ua)) {
+      detectedPhone = 'iphone'
+    } else if (/Android/i.test(ua)) {
+      detectedPhone = 'android'
+    }
+    setWorthData(prev => ({ ...prev, phone: detectedPhone }))
+  }, [])
+
   // ── Handlers ────────────────────────────────────────────────────────────────
 
   const handleUpdate = useCallback(
@@ -67,6 +116,12 @@ function App() {
   )
 
   const handleNext = useCallback(() => {
+    // Pre-select the googly question just before the last step renders (education is known by now)
+    if (stepIndex === STEPS.length - 2) {
+      setWorthData(prev =>
+        prev.activeGoogly ? prev : { ...prev, activeGoogly: selectGoogly(prev.education) }
+      )
+    }
     if (stepIndex < STEPS.length - 1) {
       setDirection(1)
       setStepIndex((prev) => prev + 1)
@@ -75,7 +130,7 @@ function App() {
       setWorthData((prev) => {
         const finalData: WorthData = {
           ...prev,
-          name: prev.name.trim() || generateGuestId(),
+          name: prev.name.trim() || guestId,
         }
         // Calculate synchronously with the resolved data
         const result = calculateWorth(finalData)
@@ -85,7 +140,7 @@ function App() {
       setReceiptId(generateReceiptId())
       setShowResult(true)
     }
-  }, [stepIndex])
+  }, [stepIndex, guestId])
 
   const handleReset = useCallback(() => {
     setDirection(1)
@@ -94,6 +149,7 @@ function App() {
     setWorthResult(null)
     setShowResult(false)
     setReceiptId('')
+    setGuestId(generateGuestId())
   }, [])
 
   // ── Render ──────────────────────────────────────────────────────────────────
@@ -112,7 +168,10 @@ function App() {
         ) : (
           <StepCard
             key={`step-${stepIndex}`}
-            step={STEPS[stepIndex]}
+            step={{
+              ...STEPS[stepIndex],
+              placeholder: STEPS[stepIndex].id === 'name' ? `e.g. ${guestId}` : STEPS[stepIndex].placeholder
+            }}
             stepIndex={stepIndex}
             totalSteps={STEPS.length}
             worthData={worthData}

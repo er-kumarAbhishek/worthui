@@ -8,7 +8,7 @@ export const STEPS: StepConfig[] = [
     question: "What's your name?",
     subtitle: 'Personalizes your Worth Receipt. Totally optional.',
     type: 'text',
-    placeholder: 'e.g. Abhishek...',
+    placeholder: 'e.g. GUEST-#47382',
     alwaysEnabled: true,
   },
 
@@ -16,7 +16,6 @@ export const STEPS: StepConfig[] = [
   {
     id: 'age',
     question: 'How old are you?',
-    subtitle: "Skip it and we'll assume you're 25. No judgment.",
     type: 'age',
     alwaysEnabled: true,
   },
@@ -24,38 +23,35 @@ export const STEPS: StepConfig[] = [
   // ── 3. Education (auto-advance) ────────────────────────────────────────────
   {
     id: 'education',
-    question: "What's your highest education?",
-    subtitle: 'Tap to select — we move automatically.',
+    question: 'Academic trauma level ?',
     type: 'single-select',
     autoAdvance: true,
     options: [
-      { id: 'high-school', label: 'High School',  emoji: '🏫', description: 'Foundation laid, story just begun' },
-      { id: 'bachelors',   label: "Bachelor's",    emoji: '📜', description: 'The classic degree hustle' },
-      { id: 'masters',     label: "Master's",      emoji: '🧠', description: 'Deep expertise, big brain energy' },
-      { id: 'phd',         label: 'PhD',           emoji: '🔬', description: 'The academic summit' },
+      { id: 'high-school', label: 'High School', emoji: '🏫', description: 'Foundation laid, story just begun' },
+      { id: 'bachelors', label: "Bachelor's", emoji: '📜', description: 'The classic degree hustle' },
+      { id: 'masters', label: "Master's", emoji: '🧠', description: 'Deep expertise, big brain energy' },
+      { id: 'phd', label: 'PhD / Big Brain', emoji: '🔬', description: 'The academic summit' },
     ],
   },
 
   // ── 4. Status (auto-advance) ───────────────────────────────────────────────
   {
     id: 'status',
-    question: 'What is your current status?',
-    subtitle: 'Tap to select — we move automatically.',
+    question: 'How are you surviving capitalism?',
     type: 'single-select',
     autoAdvance: true,
     options: [
-      { id: 'employed',     label: 'Employed',                           emoji: '💼', description: 'Climbing the ladder, one rung at a time' },
-      { id: 'entrepreneur', label: 'Entrepreneur / Creator / Business',  emoji: '🚀', description: 'Writing your own rules, carving your own path' },
-      { id: 'student',      label: 'Student',                            emoji: '🎓', description: 'Building the foundations of something great' },
-      { id: 'unemployed',   label: 'Unemployed',                         emoji: '🔍', description: 'Between chapters — the best ones are ahead' },
+      { id: 'employed', label: 'Employed', emoji: '💼', description: 'Climbing the ladder, one rung at a time' },
+      { id: 'entrepreneur', label: 'Entrepreneur / Digital Creator / Business', emoji: '🚀', description: 'Writing your own rules, carving your own path' },
+      { id: 'student', label: 'Student', emoji: '🎓', description: 'Building the foundations of something great' },
+      { id: 'unemployed', label: 'Unemployed', emoji: '🔍', description: 'Between chapters — the best ones are ahead' },
     ],
   },
 
   // ── 5. Academic Marks (no marker hints shown) ──────────────────────────────
   {
     id: 'academicMarks',
-    question: 'How did you score in school?',
-    subtitle: 'All fields optional. Leave blank if not applicable.',
+    question: 'Did you really study ? Show me',
     type: 'academic-marks',
     alwaysEnabled: true,
   },
@@ -63,8 +59,7 @@ export const STEPS: StepConfig[] = [
   // ── 6. Income ──────────────────────────────────────────────────────────────
   {
     id: 'income',
-    question: 'What is your annual income?',
-    subtitle: "Approximate is totally fine. We don't judge — we calculate.",
+    question: 'How much do you make annually ?',
     type: 'income',
     alwaysEnabled: true,
   },
@@ -72,90 +67,72 @@ export const STEPS: StepConfig[] = [
   // ── 7. Real Estate (auto-advance) ─────────────────────────────────────────
   {
     id: 'realEstate',
-    question: 'Do you own any property?',
-    subtitle: 'Tap to select — we move automatically.',
+    question: 'Property flex time.',
     type: 'single-select',
     autoAdvance: true,
     options: [
-      { id: 'land', label: '1+ Land Plot',    emoji: '🌍', description: 'Old money energy' },
-      { id: 'flat', label: '1+ Flat / House', emoji: '🏠', description: 'Concrete ROI right there' },
-      { id: 'none', label: 'No Property',     emoji: '🏗️', description: 'Building wealth a different way' },
-    ],
-  },
-
-  // ── 8. Phone (auto-advance) ────────────────────────────────────────────────
-  {
-    id: 'phone',
-    question: 'What phone do you rock?',
-    subtitle: 'Tap to select — we move automatically.',
-    type: 'single-select',
-    autoAdvance: true,
-    options: [
-      { id: 'iphone',  label: 'iPhone',  emoji: '🍎', description: 'Walled garden, silky smooth' },
-      { id: 'android', label: 'Android', emoji: '🤖', description: 'Freedom enjoyer, infinite widgets' },
+      { id: 'multiple', label: '1+ Land and Flat + many more', emoji: '🏰', description: 'Monopoly board in real life' },
+      { id: 'land', label: '1+ Land', emoji: '🌍', description: 'Old money energy' },
+      { id: 'flat', label: '1+ Flat', emoji: '🏢', description: 'Concrete ROI right there' },
+      { id: 'none', label: 'gareeb hun (no properties)', emoji: '🥲', description: 'Building wealth a different way' },
     ],
   },
 
   // ── 9. Debt ────────────────────────────────────────────────────────────────
   {
     id: 'debt',
-    question: 'What is your total loan amount?',
-    subtitle: 'Education, home, car — add it all up. No shame here.',
+    question: 'How much of your soul belongs to the bank?',
     type: 'number',
-    placeholder: '0',
-    prefix: '₹',
     alwaysEnabled: true,
-    presets: [
-      { label: '₹0',    value: 0 },
-      { label: '₹1L',   value: 100_000 },
-      { label: '₹5L',   value: 500_000 },
-      { label: '₹10L',  value: 1_000_000 },
-      { label: '₹25L',  value: 2_500_000 },
-      { label: '₹50L+', value: 5_000_000 },
-    ],
   },
 
   // ── 10. Exes (auto-advance) ────────────────────────────────────────────────
   {
     id: 'exes',
-    question: 'How many people did you dump?',
-    subtitle: 'Tap to select — we move automatically.',
+    question: 'Broken heart counter',
     type: 'single-select',
     autoAdvance: true,
     options: [
-      { id: '0',   label: 'Zero',      emoji: '😇', description: 'Pure of heart, gentle of soul' },
-      { id: '1-2', label: '1 – 2',     emoji: '😏', description: 'Selective but decisive' },
-      { id: '3+',  label: '3 or more', emoji: '💀', description: 'Serial heartbreaker, certified menace' },
+      { id: '0', label: '0 (Walking Green Flag)', emoji: '😇' },
+      { id: '1-2', label: '1-2 (Barely Stable)', emoji: '😏' },
+      { id: '3+', label: '3+ (Drama Magnet)', emoji: '💀' },
     ],
   },
 
   // ── 11. Digital Drug (multi-select, Next button) ────────────────────────────
   {
     id: 'toxicTrait',
-    question: 'Where do you waste the most time online?',
+    question: 'Where do you rot your brain the most?',
     subtitle: 'Pick up to 2.',
     type: 'multi-select',
     maxSelect: 2,
     options: [
-      { id: 'instagram', label: 'Instagram & YouTube', emoji: '📸', description: 'Reels, reels, and more reels' },
-      { id: 'linkedin',  label: 'LinkedIn',            emoji: '🏆', description: 'Humble-brag HQ' },
-      { id: 'x-reddit',  label: 'X / Reddit',          emoji: '🌀', description: 'Doomscrolling champion' },
-      { id: 'crypto',    label: 'Crypto & Dream11',    emoji: '📉', description: 'Charts & fantasy at 3 am' },
+      { id: 'instagram', label: 'Instagram & YouTube (Aesthetic Brainrot)', emoji: '📸' },
+      { id: 'linkedin', label: 'LinkedIn (Corporate Cringe Hustler)', emoji: '🏆' },
+      { id: 'x-reddit', label: 'X/Reddit (Professional Arguer)', emoji: '🌀' },
+      { id: 'crypto', label: 'Crypto & Dream11 (Risk Taker)', emoji: '📉' },
     ],
   },
 
-  // ── 12. Transport (auto-advance → triggers calculation) ────────────────────
+  // ── 12. Transport (auto-advance) ────────────────────────────────────────────
   {
     id: 'transport',
-    question: 'How do you get around?',
-    subtitle: 'Last question — tap to reveal your Worth.',
+    question: 'How do you navigate the traffic?',
     type: 'single-select',
     autoAdvance: true,
     options: [
-      { id: '4-wheeler', label: '4-Wheeler',        emoji: '🚗', description: 'Air-conditioned comfort' },
-      { id: '2-wheeler', label: '2-Wheeler',        emoji: '🏍️', description: 'Lane-splitting legend' },
-      { id: 'cab',       label: 'Cab / Uber',       emoji: '🚕', description: 'Outsourced logistics' },
-      { id: 'public',    label: 'Public Transport', emoji: '🚇', description: 'Sustainable and stoic' },
+      { id: '4-wheeler', label: "4-Wheeler", emoji: '🚗' },
+      { id: '2-wheeler', label: '2-Wheeler (Traffic Weaver)', emoji: '🏍️' },
+      { id: 'cab', label: 'Uber / Ola (Burning Cash Daily)', emoji: '🚕' },
+      { id: 'public', label: 'Metro / Bus (Humble Chad)', emoji: '🚇' },
     ],
+  },
+
+  // ── 13. Googly / Wildcard (randomized at mount — see StepCard for runtime rendering) ─
+  {
+    id: 'wildcard',
+    question: '',   // overridden at runtime by activeGoogly
+    type: 'wildcard',
+    alwaysEnabled: true,
   },
 ]

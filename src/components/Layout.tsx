@@ -27,7 +27,7 @@ export default function Layout({ isDarkMode, onToggleTheme, children }: LayoutPr
           <span className="text-white text-xs font-black">W</span>
         </div>
         <span className="text-sm font-bold text-slate-700 dark:text-slate-300 hidden sm:block">
-          WorthUI
+          ShowMyWorth
         </span>
       </div>
 
